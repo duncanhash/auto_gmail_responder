@@ -1,0 +1,176 @@
+{
+  "name": "gmail auto_responder",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "q": "is:unread label:inbox -category:promotions -category:social"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        -80
+      ],
+      "id": "d2e3fa1c-dfb0-419b-ba82-333904df865f",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PIPCHV5xufGPCDfG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.snippet }}\n",
+        "options": {
+          "systemMessage": "You are a helpful aYou are Duncan's personal email assistant. Read the sender and message carefully.\n- If it is a casual/banter message from a friend, reply briefly in a matching friendly, casual tone. and reduce the panctuations, much of it is not human\n- If it is a serious business or service inquiry, reply politely and professionally.\n- Output ONLY the reply body text (no explanations or extra commentary).\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        256,
+        -144
+      ],
+      "id": "017a65cf-e4f7-4982-b845-b4fcf03dd5be",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        32
+      ],
+      "id": "be7544b4-c96a-4456-9850-103fbf106d40",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8p9bqMML29lJGixe",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7378041479",
+        "text": "=New email from: {{ $('Gmail Trigger').item.json.From }}\n\nDrafted reply:\n{{ $json.output }}\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        -144
+      ],
+      "id": "57af6c89-43a2-47f5-9a79-1c235001854f",
+      "name": "Send a text message",
+      "webhookId": "54a1fa61-52ba-4fbc-b490-36167ccec8fb",
+      "credentials": {
+        "telegramApi": {
+          "id": "JryMrmH7rodvgtCl",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ $('Gmail Trigger').item.json.Subject || 'Your message' }}",
+        "message": "={{ $('AI Agent').item.json.output }}\n",
+        "options": {
+          "sendTo": "={{ $('Gmail Trigger').item.json.From }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        848,
+        -128
+      ],
+      "id": "750310b9-5404-46dc-a3b7-4d90aee5864b",
+      "name": "Create a draft",
+      "webhookId": "f181e021-8cc9-4d99-a590-10ddb73c14da",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PIPCHV5xufGPCDfG",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "349b8903-20c6-4cc7-ba7e-b68914454cb5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa798b27994719d52a09915715ef2912937dcf1fd415c7dd57b1a419f17f64d6"
+  },
+  "nodeGroups": [],
+  "id": "ZNTnozBOW3ksUcIe",
+  "tags": []
+}

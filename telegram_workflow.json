@@ -1,0 +1,234 @@
+{
+  "name": "telegram_workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        16,
+        64
+      ],
+      "id": "b8bf6d57-3526-4c42-a32a-1ab71dc5f225",
+      "name": "Telegram Trigger",
+      "webhookId": "b51b16f6-8cb1-40d6-8c0f-25aba0e22540",
+      "credentials": {
+        "telegramApi": {
+          "id": "JryMrmH7rodvgtCl",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a557d54c-0ae6-4535-907e-134b917ea1bd",
+              "leftValue": "={{ $json.message.text.trim().toUpperCase() }}",
+              "rightValue": "YES",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "366629bf-4790-460f-b7ed-9c8c52951426",
+              "leftValue": "={{ $json.message.chat.id }}",
+              "rightValue": 7378041479,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        336,
+        -16
+      ],
+      "id": "ad5010be-0a46-4efe-afae-9401e50e7013",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "getAll",
+        "limit": 1,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        128
+      ],
+      "id": "519b3e99-a3eb-48db-b6be-b124ecca787a",
+      "name": "Get many drafts",
+      "webhookId": "e57e6927-efe2-45bb-8406-c6a87adc4bac",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PIPCHV5xufGPCDfG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "duncangitau333@gmail.com",
+        "subject": "={{ $json.headers.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        -32
+      ],
+      "id": "c0f80d05-c94c-4e5e-9e3f-fec257db2058",
+      "name": "Send a message",
+      "webhookId": "aa84f371-73c1-4a9c-91b9-661a42da1e82",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PIPCHV5xufGPCDfG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7378041479",
+        "text": "your email was sent nigga🔥🔥😎",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        -32
+      ],
+      "id": "d68ccd22-a963-4c62-b5ff-840ed0c8030b",
+      "name": "Send a text message",
+      "webhookId": "2bf5c166-a008-4c73-a02b-73aa428379d6",
+      "credentials": {
+        "telegramApi": {
+          "id": "JryMrmH7rodvgtCl",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "delete",
+        "messageId": "={{ $('Get many drafts').item.json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        176
+      ],
+      "id": "bcaf2094-0595-4bc2-8810-4aff46d8ee6b",
+      "name": "Delete a draft",
+      "webhookId": "e21ae955-2099-41b8-9b6e-3f0b18c461a6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PIPCHV5xufGPCDfG",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get many drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many drafts": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Delete a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1818e1fc-7899-4493-b8e3-3dbd3210a5e7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa798b27994719d52a09915715ef2912937dcf1fd415c7dd57b1a419f17f64d6"
+  },
+  "nodeGroups": [],
+  "id": "FqhwnHNkkPBH2kbj",
+  "tags": []
+}
