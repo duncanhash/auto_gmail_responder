@@ -1,0 +1,365 @@
+{
+  "name": "leads analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "to project inquiry",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "full name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "budget",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "project description",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -64,
+        -32
+      ],
+      "id": "838733ec-d6b2-43f0-857b-f5d5840c13fe",
+      "name": "On form submission",
+      "webhookId": "2794e30b-7497-4c0f-8d79-8fbf3dba7b12"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json['full name'] }}{{ $json.email }}{{ $json['project description'] }}{{ $json.budget }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "service_needs",
+              "description": "short 3-4 words of the service requested"
+            },
+            {
+              "name": "lead_score",
+              "description": "Classify strictly as HOT (serious business inquiry with budget), WARM (vague inquiry, no budget), or SPAM"
+            },
+            {
+              "name": "summary",
+              "description": "3. One-sentence summary of what the client wants"
+            },
+            {
+              "name": "draft_reply",
+              "description": " Polite, professional 3-sentence reply acknowledging their project and asking to schedule a quick discovery call"
+            },
+            {
+              "name": "contact_info",
+              "description": "= {{ $json.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        -208
+      ],
+      "id": "65aa18c5-b0ce-4c96-8615-bdd42d76a613",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        -80
+      ],
+      "id": "a78dea89-2505-43ff-9249-d647251e9dac",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8p9bqMML29lJGixe",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "10Q7b-Wp6q8hC3YA5MlYhNk3v7-EwviMX3EEKGQL635w",
+          "mode": "list",
+          "cachedResultName": "ai lead CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10Q7b-Wp6q8hC3YA5MlYhNk3v7-EwviMX3EEKGQL635w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10Q7b-Wp6q8hC3YA5MlYhNk3v7-EwviMX3EEKGQL635w/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('On form submission').item.json['full name'] }}",
+            "date": "={{ $('On form submission').item.json.submittedAt }}",
+            "service needed": "={{ $json.output.service_needs }}",
+            "summary": "={{ $json.output.summary }}",
+            "lead score": "={{ $json.output.lead_score }}",
+            "budget": "={{ $('On form submission').item.json.budget }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "service needed",
+              "displayName": "service needed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead score",
+              "displayName": "lead score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        -32
+      ],
+      "id": "cd857d32-04f9-4bd0-b125-1a196e7136b0",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hKLlmTfI6OFvWCgA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "95d6a469-7439-4f5b-8035-805eda767f84",
+              "leftValue": "={{ $json['lead score'] }}",
+              "rightValue": "HOT",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        576,
+        -32
+      ],
+      "id": "c25c8017-7a57-4c7c-8446-677821735ada",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_USER_ID",
+        "text": "=HOT🔥🔥lead:name: {{ $json.name }}. budget:{{ $json.budget }}. need:{{ $('Information Extractor').item.json.output.service_needs }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        -192
+      ],
+      "id": "8fa29281-6529-496b-9341-3b98328d07fe",
+      "name": "Send a text message",
+      "webhookId": "a54a78f6-63a6-4227-ba2f-8d67c576bd5c",
+      "credentials": {
+        "telegramApi": {
+          "id": "JryMrmH7rodvgtCl",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.email }}",
+        "subject": "={{ $('Information Extractor').item.json.output.service_needs }}",
+        "emailType": "text",
+        "message": "={{ $('Information Extractor').item.json.output.draft_reply }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        -80
+      ],
+      "id": "11e4b82f-9c4b-40b1-b4ca-be5f0c35d401",
+      "name": "Send a message",
+      "webhookId": "c0153c50-8ea4-4d44-914e-5d21867ccba7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PIPCHV5xufGPCDfG",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5d7ba482-aaf9-449d-b86c-5d2c37c3e1da",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa798b27994719d52a09915715ef2912937dcf1fd415c7dd57b1a419f17f64d6"
+  },
+  "nodeGroups": [],
+  "id": "DvJNi51Y7Yu6iPzo",
+  "tags": []
+}
